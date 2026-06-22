@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Sistem Parkir Mall</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative blobs */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(37,99,235,.25) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(16,185,129,.15) 0%, transparent 70%);
+      bottom: -150px; right: -100px;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative; z-index: 1;
+      background: rgba(255,255,255,.97);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 25px 60px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(37,99,235,.4);
+    }
+    .logo-text { line-height: 1.2; }
+    .logo-text span { display: block; }
+    .logo-title  { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .logo-sub    { font-size: 12px; color: #64748b; }
+
+    h2 { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #64748b; margin-bottom: 32px; }
+
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 7px; }
+
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #94a3b8; font-size: 16px; pointer-events: none;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid #e2e8f0; border-radius: 10px;
+      font-size: 14px; color: #0f172a;
+      background: #f8fafc;
+      outline: none; transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    input:focus {
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      color: #94a3b8; cursor: pointer; font-size: 16px;
+      background: none; border: none; padding: 0; line-height: 1;
+      transition: color .2s;
+    }
+    .toggle-pw:hover { color: #475569; }
+
+    .btn-login {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      color: #fff; font-size: 15px; font-weight: 600;
+      border: none; border-radius: 10px; cursor: pointer;
+      transition: transform .15s, box-shadow .15s, filter .15s;
+      box-shadow: 0 6px 20px rgba(37,99,235,.35);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-login:hover  { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 10px 25px rgba(37,99,235,.45); }
+    .btn-login:active { transform: translateY(0); }
+    .btn-login:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+    .alert {
+      display: none; padding: 11px 14px; border-radius: 9px;
+      font-size: 13px; margin-bottom: 20px;
+      align-items: center; gap: 8px;
+    }
+    .alert.show { display: flex; }
+    .alert-danger  { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #16a34a; }
+
+    .hint {
+      margin-top: 24px; padding: 12px 14px;
+      background: #f0f9ff; border: 1px solid #bae6fd;
+      border-radius: 9px; font-size: 12px; color: #0369a1;
+      text-align: center;
+    }
+    .hint strong { font-weight: 700; }
+
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .6s linear infinite; display: none;
+    }
+    .btn-login.loading .spinner { display: inline-block; }
+    .btn-login.loading .btn-text { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon"><i class="bi bi-p-circle-fill"></i></div>
+    <div class="logo-text">
+      <span class="logo-title">Sistem Parkir Mall</span>
+      <span class="logo-sub">Politeknik Negeri Semarang</span>
+    </div>
+  </div>
+
+  <h2>Selamat Datang</h2>
+  <p class="subtitle">Masuk untuk mengakses dashboard manajemen parkir</p>
+
+  <div class="alert alert-danger" id="errMsg">
+    <i class="bi bi-exclamation-circle-fill"></i>
+    <span id="errText"></span>
+  </div>
+
+  <form id="loginForm" autocomplete="off">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <div class="input-wrap">
+        <i class="bi bi-person-fill input-icon"></i>
+        <input type="text" id="username" placeholder="Masukkan username" autocomplete="username" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <i class="bi bi-lock-fill input-icon"></i>
+        <input type="password" id="password" placeholder="Masukkan password" autocomplete="current-password" />
+        <button type="button" class="toggle-pw" id="togglePw" tabindex="-1">
+          <i class="bi bi-eye-fill" id="eyeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-login" id="btnLogin">
+      <div class="spinner"></div>
+      <span class="btn-text"><i class="bi bi-box-arrow-in-right me-1"></i> Masuk</span>
+    </button>
+  </form>
+
+  <div class="hint">Default: <strong>admin</strong> / <strong>admin123</strong></div>
+</div>
+
+<script>
+  // Jika sudah login, langsung ke dashboard
+  if (localStorage.getItem('token')) {
+    fetch('/api/auth/verify', { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
+      .then(r => { if (r.ok) window.location.replace('/'); })
+      .catch(() => {});
+  }
+
+  // Toggle password visibility
+  document.getElementById('togglePw').addEventListener('click', () => {
+    const pw = document.getElementById('password');
+    const ic = document.getElementById('eyeIcon');
+    if (pw.type === 'password') {
+      pw.type = 'text';
+      ic.className = 'bi bi-eye-slash-fill';
+    } else {
+      pw.type = 'password';
+      ic.className = 'bi bi-eye-fill';
+    }
+  });
+
+  // Login form
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn      = document.getElementById('btnLogin');
+    const errMsg   = document.getElementById('errMsg');
+    const errText  = document.getElementById('errText');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    errMsg.classList.remove('show');
+    if (!username || !password) {
+      errText.textContent = 'Username dan password wajib diisi.';
+      errMsg.classList.add('show');
+      return;
+    }
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      const res  = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errText.textContent = data.message || 'Login gagal.';
+        errMsg.classList.add('show');
+        return;
+      }
+
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user',  JSON.stringify(data.user));
+      window.location.replace('/');
+    } catch (err) {
+      errText.textContent = 'Tidak dapat terhubung ke server.';
+      errMsg.classList.add('show');
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
